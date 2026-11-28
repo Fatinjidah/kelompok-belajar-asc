@@ -4,7 +4,7 @@ export const missionBank:Record<MissionKind,{title:string;target:number;xp:numbe
 export type Mission={kind:MissionKind;count:number;claimed:boolean;opened:boolean};
 export type Daily={date:string;missions:Mission[];lastPlayed:string;streak:number;mastery:Record<string,number>};
 export type GameKind='quiz'|'sentence'|'memory'|'flash'|'speaking';
-export type Activity={answer?:boolean;correct?:boolean;wordId?:string;xp?:number;finished?:GameKind;perfect?:boolean;recording?:boolean};
+export type Activity={assisted?:boolean;answer?:boolean;correct?:boolean;wordId?:string;xp?:number;finished?:GameKind;perfect?:boolean;recording?:boolean};
 export const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 export function previousDay(d=new Date()){const x=new Date(d);x.setDate(x.getDate()-1);return dayKey(x);}
 export function dailyMissions(date:string):Mission[]{let seed=2166136261;for(const c of date)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;const keys=Object.keys(missionBank) as MissionKind[];for(let i=keys.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[keys[i],keys[j]]=[keys[j],keys[i]];}return keys.slice(0,3).map(kind=>({kind,count:0,claimed:false,opened:false}));}
