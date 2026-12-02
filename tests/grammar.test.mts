@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {grammarItems,grammarLessons,grammarFor,lessonsFor,grammarReward} from '../lib/grammar.ts';
+const worlds=['nahwu','sharaf'] as const;
+const levels=['mudah','sedang','sulit'] as const;
+test('300 soal dan 30 topik memiliki ID unik',()=>{assert.equal(grammarItems.length,300);assert.equal(new Set(grammarItems.map(x=>x.id)).size,300);assert.equal(grammarLessons.length,30);assert.equal(new Set(grammarLessons.map(x=>x.id)).size,30);});
+test('setiap dunia 150 soal dan 15 topik',()=>{for(const w of worlds){assert.equal(grammarItems.filter(x=>x.world===w).length,150);assert.equal(grammarLessons.filter(x=>x.world===w).length,15);}});
+test('setiap tingkat 50 soal, 5 topik, 10 per topik',()=>{for(const w of worlds)for(const d of levels){assert.equal(grammarFor(w,d).length,50);assert.equal(lessonsFor(w,d).length,5);for(const l of lessonsFor(w,d))assert.equal(grammarFor(w,d,l.id).length,10);}});
+test('opsi, kunci, pembahasan, sasaran, dan referensi topik valid',()=>{for(const q of grammarItems){assert.equal(q.choices.length,4,q.id);assert.equal(new Set(q.choices).size,4,q.id);assert.ok(Number.isInteger(q.answer)&&q.answer>=0&&q.answer<4,q.id);assert.ok(q.prompt.includes(q.target),q.id);assert.match(q.prompt,/[\u064b-\u0652]/,q.id);assert.ok(q.explanation.length>15,q.id);assert.ok(grammarLessons.some(l=>l.id===q.lessonId&&l.world===q.world&&l.difficulty===q.difficulty),q.id);}});
+test('posisi jawaban tersebar pada setiap dunia',()=>{for(const w of worlds){const counts=[0,0,0,0];for(const q of grammarItems.filter(x=>x.world===w))counts[q.answer]++;assert.ok(counts.every(n=>n>=20),`${w}: ${counts}`);}});
+test('XP hanya diberikan untuk jawaban benar yang belum dikuasai',()=>{assert.equal(grammarReward('mudah',true,false),10);assert.equal(grammarReward('sedang',true,false),15);assert.equal(grammarReward('sulit',true,false),20);for(const d of levels){assert.equal(grammarReward(d,false,false),0);assert.equal(grammarReward(d,true,true),0);}});
+test('contoh i‘rab dan wazan sesuai kunci yang disusun',()=>{const q=(id:string)=>{const item=grammarItems.find(x=>x.id===id)!;return item.choices[item.answer];};assert.equal(q('nahwu-fail-01'),'فَاعِلٌ');assert.equal(q('nahwu-fail-02'),'مَرْفُوعٌ');assert.equal(q('nahwu-naat-04'),'مَجْرُورٌ');assert.equal(q('nahwu-hal-02'),'مَنْصُوبٌ');assert.equal(q('sharaf-form10-01'),'اِسْتَفْعَلَ');assert.equal(q('sharaf-weak-04'),'يَقُولُ');});

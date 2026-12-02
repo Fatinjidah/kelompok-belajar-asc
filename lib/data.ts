@@ -1,3 +1,4 @@
+import { extraEntries } from './vocabulary-v2.ts';
 export type Difficulty = 'mudah' | 'sedang' | 'sulit';
 export const regions = [
   { id:'kampus', name:'Kampus', icon:'🎓', subtitle:'Gerbang ilmu', color:'#087f70', tint:'#e4f6eb', badge:'Penakluk Kampus', levels:['Gerbang kampus','Di dalam kelas','Peralatan belajar','Jelajah perpustakaan','Ujian sang penjelajah'] },
@@ -14,7 +15,7 @@ const entries: Record<RegionId,Entry[]> = {
  pasar:[['سُوقٌ','Pasar','mudah','🧺'],['خُبْزٌ','Roti','mudah','🍞'],['مَاءٌ','Air','mudah','💧'],['تُفَّاحَةٌ','Apel','mudah','🍎'],['مَوْزٌ','Pisang','mudah','🍌'],['أَرُزٌّ','Beras','mudah','🍚'],['ثَمَنٌ','Harga','sedang','🏷️'],['بَائِعٌ','Penjual laki-laki','sedang','🧑‍🌾'],['زَبُونٌ','Pelanggan','sedang','🛒'],['خُضْرَوَاتٌ','Sayuran','sedang','🥬'],['فَوَاكِهُ','Buah-buahan','sedang','🍇'],['مِيزَانٌ','Timbangan','sedang','⚖️'],['فَاتُورَةٌ','Tagihan','sulit','🧾'],['تَخْفِيضٌ','Potongan harga','sulit','🏷️'],['بِضَاعَةٌ','Barang dagangan','sulit','📦'],['مُسَاوَمَةٌ','Tawar-menawar','sulit','🤝']],
  perjalanan:[['سَيَّارَةٌ','Mobil','mudah','🚗'],['حَافِلَةٌ','Bus','mudah','🚌'],['قِطَارٌ','Kereta','mudah','🚆'],['طَائِرَةٌ','Pesawat','mudah','✈️'],['طَرِيقٌ','Jalan','mudah','🛣️'],['خَرِيطَةٌ','Peta','mudah','🗺️'],['مَحَطَّةٌ','Stasiun','sedang','🚉'],['مَطَارٌ','Bandara','sedang','🛫'],['تَذْكِرَةٌ','Tiket','sedang','🎫'],['فُنْدُقٌ','Hotel','sedang','🏨'],['يَمِينٌ','Kanan','sedang','➡️'],['يَسَارٌ','Kiri','sedang','⬅️'],['وِجْهَةٌ','Tujuan perjalanan','sulit','📍'],['جَوَازُ السَّفَرِ','Paspor','sulit','📕'],['مَغَادَرَةٌ','Keberangkatan','sulit','🛫'],['اِسْتِكْشَافٌ','Penjelajahan','sulit','🧭']]
 };
-export const words:Word[] = regions.flatMap(r => entries[r.id].map(([arabic,meaning,difficulty,icon],i)=>({id:`${r.id}-${i+1}`,region:r.id,arabic,meaning,difficulty,icon})));
+export const words:Word[] = regions.flatMap(r => [...entries[r.id],...extraEntries[r.id]].map(([arabic,meaning,difficulty,icon],i)=>({id:`${r.id}-${i+1}`,region:r.id,arabic,meaning,difficulty,icon})));
 export const sentences = [
  {region:'kampus',arabic:'أَنَا طَالِبٌ فِي الْجَامِعَةِ.',meaning:'Saya mahasiswa di universitas.',grammar:'أَنَا adalah mubtada, طَالِبٌ adalah khabar.'},
  {region:'kampus',arabic:'أَقْرَأُ كِتَابًا فِي الْمَكْتَبَةِ.',meaning:'Saya membaca buku di perpustakaan.',grammar:'كِتَابًا adalah maf‘ul bih yang manshub.'},
