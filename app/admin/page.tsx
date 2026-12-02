@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {useRouter} from 'next/navigation';
 import type {Session} from '@supabase/supabase-js';
 import {client,configured} from '../../lib/cloud';
 
@@ -30,6 +31,7 @@ const metrics=[
 ] as const;
 
 export default function AdminPage(){
+  const router=useRouter();
   const [session,setSession]=useState<Session|null>(null);
   const [authReady,setAuthReady]=useState(false);
   const [access,setAccess]=useState<AccessState>('loading');
@@ -65,7 +67,7 @@ export default function AdminPage(){
 
   useEffect(()=>{
     if(!authReady)return;
-    if(!session){setAccess('signed-out');setData(null);return;}
+    if(!session){setAccess('signed-out');setData(null);router.replace('/');return;}
     let active=true;
     const controller=new AbortController();
     setAccess('loading-data');
@@ -83,6 +85,7 @@ export default function AdminPage(){
         else setAccess('error');
         setData(null);
         setError(body.error??'Dashboard belum dapat dimuat.');
+        if(response.status===401||response.status===403)router.replace('/');
         return;
       }
       if(!active)return;
@@ -95,7 +98,7 @@ export default function AdminPage(){
       setData(null);
     });
     return()=>{active=false;controller.abort();};
-  },[authReady,session,page,reload]);
+  },[authReady,session,page,reload,router]);
 
   async function review(application:Application,decision:'approved'|'rejected'){
     if(!session||reviewing)return;
@@ -149,6 +152,8 @@ export default function AdminPage(){
             ? 'Supabase belum dikonfigurasi pada aplikasi ini.'
             : error||'Dashboard belum dapat dimuat.';
 
+  if(access!=='ready')return <main className="min-h-screen bg-[#f5f7f0] px-4 py-10 text-[#173f39]"><div className="mx-auto max-w-3xl"><Notice title={access==='denied'?'Akses ditolak':access==='signed-out'?'Masuk diperlukan':'Dashboard'} tone={access==='denied'||access==='error'||access==='unconfigured'?'error':'info'}>{notice}</Notice><a href="/" className="mt-4 inline-flex rounded-xl border border-[#d9e4d6] bg-white px-4 py-2 text-sm font-bold text-[#087f70] hover:bg-[#f4f8f0]">← Kembali ke Website</a></div></main>;
+
   return <div className="min-h-screen bg-[#f5f7f0] text-[#173f39] md:flex">
     <aside className="flex shrink-0 flex-col border-b border-[#e0e7d9] bg-white px-5 py-4 md:fixed md:inset-y-0 md:w-64 md:border-b-0 md:border-r md:px-6 md:py-7">
       <a href="/" className="flex items-center gap-3">
@@ -169,7 +174,7 @@ export default function AdminPage(){
     <main className="min-w-0 flex-1 px-4 pb-10 sm:px-7 md:ml-64 md:px-10">
       <header className="flex min-h-[78px] items-center justify-between gap-4 border-b border-[#e0e7d9]">
         <div><p className="text-xs font-bold uppercase tracking-[.13em] text-[#087f70]">Ruang Belajar Arab 2.0</p><h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Dashboard Admin</h1></div>
-        {email&&<div className="flex items-center gap-3"><span className="hidden max-w-48 truncate text-sm text-[#647970] sm:block">{email}</span><button type="button" onClick={()=>void signOut()} className="rounded-xl border border-[#d9e4d6] bg-white px-4 py-2 text-sm font-bold text-[#087f70] hover:bg-[#f4f8f0]">Keluar</button></div>}
+        <div className="flex items-center gap-3"><a href="/" className="rounded-xl border border-[#d9e4d6] bg-white px-4 py-2 text-sm font-bold text-[#087f70] hover:bg-[#f4f8f0]">← Kembali ke Website</a>{email&&<><span className="hidden max-w-48 truncate text-sm text-[#647970] sm:block">{email}</span><button type="button" onClick={()=>void signOut()} className="rounded-xl border border-[#d9e4d6] bg-white px-4 py-2 text-sm font-bold text-[#087f70] hover:bg-[#f4f8f0]">Keluar</button></>}</div>
       </header>
 
       <section className="mt-7" aria-labelledby="welcome-title">
@@ -177,7 +182,6 @@ export default function AdminPage(){
         <h2 id="welcome-title" className="mt-1 text-xl font-extrabold">Verifikasi identitas mahasiswa ASC</h2>
       </section>
 
-      {access!=='ready'&&<Notice title={access==='denied'?'Akses ditolak':access==='signed-out'?'Masuk diperlukan':'Dashboard'} tone={access==='denied'||access==='error'||access==='unconfigured'?'error':'info'}>{notice}</Notice>}
       {access==='ready'&&data&&<>
         {error&&<Notice title="Terjadi kesalahan" tone="error">{error}</Notice>}
         {message&&<Notice title="Informasi" tone="info">{message}</Notice>}
